@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>StoryVault — Ultra Premium AI Story Library</title>
+<meta name="theme-color" content="#0a0f1f"/>
+<style>
+  :root{
+    --bg0:#060a16;         /* page background (very dark navy) */
+    --bg1:#0a1228;         /* panels */
+    --bg2:#0f1b39;         /* header / emphasis */
+    --ink:#e8ecf7;         /* main text */
+    --muted:#a2acc9;
+    --gold:#ffd76a;
+    --gold-2:#ffe6a6;
+    --accent:#79b8ff;      /* subtle blue accent */
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+    --card-shadow:0 8px 20px rgba(0,0,0,.35);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;
+    color:var(--ink); background:
+      radial-gradient(1200px 800px at 110% -10%, #16286300 30%, #16286322 70%, transparent 100%),
+      linear-gradient(180deg,#0a1024, #050913 60%, #05070e);
+  }
+
+  /* Header */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:linear-gradient(90deg,#0a142c,#0e1a3b 50%, #0a142c);
+    border-bottom:1px solid rgba(255,255,255,.06);
+    box-shadow: 0 4px 20px rgba(0,0,0,.4);
+  }
+  .head{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem;gap:1rem;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.8rem;cursor:default}
+  .logo{
+    width:46px;height:46px;border-radius:999px;background:radial-gradient(75% 75% at 30% 20%, #fff4cc, #ffd76a 45%, #ffb700 100%);
+    display:grid;place-items:center; box-shadow:0 0 30px rgba(255,215,106,.35), inset 0 0 10px rgba(255,255,255,.35);
+    user-select:none;
+  }
+  /* SVG bookmark */
+  .logo svg{width:26px;height:26px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+  .site h1{margin:0;font-family: "Georgia", ui-serif, serif; letter-spacing:.2px; font-weight:800; font-size:1.45rem}
+  .site .tag{margin:.1rem 0 0 0;color:var(--gold-2);font-size:.88rem;opacity:.95;position:relative}
+  .site .tag::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;width:0;background:var(--gold-2);animation:tagline 1.4s ease forwards}
+  @keyframes tagline{to{width:100%}}
+
+  nav{display:flex;gap:.9rem;flex-wrap:wrap}
+  nav a{color:var(--gold-2);text-decoration:none;opacity:.9}
+  nav a:hover{opacity:1;text-shadow:0 0 10px rgba(255,215,106,.6)}
+
+  /* Toolbar */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;
+    padding:.9rem 1.2rem;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+    border-bottom:1px solid rgba(248, 0, 0, 0.06);
+  }
+  .left-controls,.right-controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .search{display:flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:.4rem .75rem;backdrop-filter: blur(6px)}
+  .search input{border:none;outline:none;background:transparent;color:var(--ink);min-width:220px}
+  .chip{border:1px solid rgba(247, 8, 8, 0.12);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;padding:.38rem .7rem;cursor:pointer}
+  .chip:hover{background:rgba(255,255,255,.08)}
+  .chip.active{background:linear-gradient(180deg, #ffd76a, #e2b84f); color:#1a1607; border-color:transparent; font-weight:800}
+  select, .view-toggle{
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;background:rgba(255,255,255,.04);color:var(--ink);
+    padding:.45rem .6rem;cursor:pointer
+  }
+  .btn{
+    border:none;border-radius:12px;padding:.5rem .85rem;background:linear-gradient(180deg,#ffd76a,#e2b84f);color:#1f1604;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(255, 186, 44, .25)
+  }
+  .btn:hover{filter:brightness(1.05)}
+
+  /* Main layouts */
+  main{padding:1.1rem 1.2rem;max-width:1250px;margin:auto}
+  .slider{display:flex;gap:12px;overflow:auto;padding-bottom:.5rem;scroll-snap-type:x mandatory}
+  .slider::-webkit-scrollbar{height:8px}
+  .slider::-webkit-scrollbar-thumb{background:#2b3552;border-radius:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:var(--radius); overflow:hidden; position:relative; box-shadow: var(--card-shadow);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-2px); box-shadow:0 14px 36px rgba(0,0,0,.5)}
+  .thumb{width:100%;height:120px;object-fit:cover;background:#111}
+  .ai-badge{position:absolute;top:8px;left:8px;background:#1b2239;border:1px solid #2e3b66;color:#c6d3ff;font-size:.75rem;border-radius:8px;padding:.15rem .4rem;display:none}
+  .admin .ai-badge{display:block}
+
+  .pad{padding:.8rem .9rem}
+  .title{margin:.1rem 0 .4rem 0;font-weight:800}
+  .meta{color:var(--muted);font-size:.9rem;margin:.2rem 0 .6rem}
+  .actions{display:flex;gap:.35rem;flex-wrap:wrap}
+  .icon-btn{
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:.35rem .55rem;cursor:pointer;color:var(--ink)
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.12)}
+  .admin-actions{position:absolute;top:8px;right:8px;display:none;gap:6px}
+  .admin .admin-actions{display:flex}
+  .admin-actions button{background:linear-gradient(180deg,#ffd76a,#e2b84f);border:none;border-radius:8px;padding:.25rem .5rem;cursor:pointer;color:#1f1604;font-weight:800}
+
+  /* Reader */
+  .reader{
+    max-width:900px;margin:auto;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.08); border-radius:var(--radius);
+    box-shadow: var(--shadow); padding:1.1rem 1.25rem;
+  }
+  .reader .hero{width:100%;max-height:250px;object-fit:cover;border-radius:12px;background:#111}
+  .reader h2{margin:.6rem 0 .2rem 0;font-family:Georgia,serif}
+  .reader .meta{display:flex;flex-wrap:wrap;gap:.6rem;color:var(--muted);font-size:.95rem;margin-bottom:.8rem}
+  .pill{padding:.25rem .55rem;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:rgba(255,255,255,.06);font-size:.85rem}
+  .back{display:inline-block;margin-top:1rem;text-decoration:none;background:linear-gradient(180deg,#ffd76a,#e2b84f);color:#1f1604;padding:.5rem .8rem;border-radius:10px;font-weight:800}
+  .related{margin-top:1.2rem}
+  .related h3{margin:.2rem 0 .6rem}
+  .related-row{display:flex;gap:10px;overflow:auto}
+
+  /* Bottom Premium Section */
+  .bottom{
+    margin-top:1rem;border-top:1px solid rgba(255,255,255,.06);
+    background:linear-gradient(180deg, #0a0f1f, #070c1a);
+    border-radius:16px; padding:1rem 1.1rem;
+  }
+  .bottom .gtitle{font-weight:800;color:var(--gold-2);margin:.2rem 0 .7rem}
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+  .cat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.7rem .8rem;cursor:pointer}
+  .cat:hover{background:rgba(255,255,255,.08)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .list-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.7rem .8rem;max-height:260px;overflow:auto}
+
+  /* Footer */
+  footer{background:#05070e;color:#b9c2df;text-align:center;padding:1rem;border-top:1px solid rgba(255,255,255,.06)}
+  footer a{color:var(--gold-2);text-decoration:none}
+
+  /* Modals (admin) */
+  #overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1000;align-items:center;justify-content:center}
+  #modal, #modalAI, #modalKey{
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.1); border-radius:16px; max-width:560px; width:92%;
+    max-height:92vh; overflow:auto; padding:1rem 1.1rem; box-shadow: var(--shadow)
+  }
+  #modal h3, #modalAI h3, #modalKey h3{margin-top:0}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  .form-grid .full{grid-column:1/-1}
+  label{font-size:.85rem;color:#d7def6}
+  input[type="text"], textarea, select, input[type="number"], input[type="password"]{
+    width:100%;padding:.5rem .6rem;border:1px solid rgba(255,255,255,.12);
+    border-radius:10px;background:rgba(255,255,255,.05);color:var(--ink)
+  }
+  textarea{min-height:150px}
+  .preview{max-width:100%;border-radius:10px;margin-top:.45rem;display:none}
+  .modal-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:.9rem}
+  .save{background:linear-gradient(180deg,#ffd76a,#e2b84f);color:#1f1604}
+  .cancel{background:rgba(255,255,255,.14);color:var(--ink);border:1px solid rgba(255,255,255,.18)}
+
+  /* Floating Admin Toolbar */
+  .admin-bar{
+    position:fixed;top:76px;right:16px;z-index:900;display:none;gap:8px;flex-direction:column;
+    background:rgba(20,27,51,.72);backdrop-filter: blur(8px);
+    border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:.6rem; box-shadow: var(--shadow);
+  }
+  .admin-bar .abtn{
+    display:flex;align-items:center;gap:.45rem;white-space:nowrap;
+    border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06);
+    padding:.45rem .6rem;border-radius:10px;cursor:pointer;color:var(--ink)
+  }
+  .admin-bar .abtn:hover{background:rgba(255,255,255,.14)}
+  .admin .admin-bar{display:flex}
+
+  /* Toast */
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1b2239;color:#fff;padding:.55rem .85rem;border:1px solid #2e3b66;border-radius:10px;display:none;z-index:1100}
+
+  @media(max-width:720px){
+    .two-col{grid-template-columns:1fr}
+    .search input{min-width:150px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="brand" id="brandArea" title="Double-click to unlock admin">
+      <div class="logo" id="logo">
+        <!-- Gold circle with bookmark SVG -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1406" stroke-width="1.6">
+          <circle cx="12" cy="12" r="0" fill="none"></circle>
+          <path d="M7 4.5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 17 4.5v15l-4.5-3L8 19.5z" fill="rgba(26,20,6,.18)"></path>
+          <path d="M9 6h6" stroke="#3b2c0a" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="site">
+        <h1>StoryVault</h1>
+        <div class="tag">Where Stories Come Alive</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#" data-route="home">Stories</a>
+      <a href="#" data-route="authors">Authors</a>
+      <a href="#" data-route="about">About</a>
+      <a href="#" data-route="terms">Terms</a>
+      <a href="#" data-route="contact">Contact</a>
+      <a href="#" id="openFavs">Favorites</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Toolbar -->
+<div class="toolbar" id="toolbar">
+  <div class="left-controls">
+    <div class="search">🔎
+      <input id="searchInput" type="text" placeholder="Search by title, author, or tag…">
+    </div>
+    <div id="tagChips"></div>
+    <button class="chip" id="chipFavorites">❤️ Favorites</button>
+    <div id="alphaBar"></div>
+  </div>
+  <div class="right-controls">
+    <select id="lengthFilter" title="Length">
+      <option value="">All lengths</option>
+      <option value="very-short">Very short (≤5 min)</option>
+      <option value="short">Short (6–10 min)</option>
+      <option value="medium">Medium (11–20 min)</option>
+      <option value="long">Long (20+ min)</option>
+    </select>
+    <select id="sortBy" title="Sort by">
+      <option value="title">Sort: Title</option>
+      <option value="author">Sort: Author</option>
+      <option value="length">Sort: Length</option>
+      <option value="date">Sort: Newest</option>
+    </select>
+    <div class="view-toggle">
+      <label style="margin-right:.3rem;opacity:.8">View:</label>
+      <select id="viewMode">
+        <option value="slider">Slider</option>
+        <option value="grid">Grid</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<main id="content"></main>
+
+<!-- Bottom premium panel (fills on home view) -->
+<div class="bottom" id="bottomPanel" style="max-width:1250px;margin:0 auto 14px auto;display:none">
+  <h3 class="gtitle">Explore More</h3>
+  <div class="cat-grid" id="catGrid"></div>
+  <div class="two-col">
+    <div class="list-card">
+      <strong>Popular Authors</strong>
+      <ul id="popularAuthors"></ul>
+    </div>
+    <div class="list-card">
+      <strong>Top Tags</strong>
+      <div id="topTags" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem"></div>
+      <div style="margin-top:.7rem">
+        <button class="btn" id="randomBtn">🎲 Random Story</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 StoryVault — A curated AI-enhanced library of short fiction.
+    <a href="#" data-route="contact">Get in touch</a></p>
+</footer>
+
+<!-- Floating Admin Toolbar -->
+<div class="admin-bar" id="adminBar">
+  <button class="abtn" id="btnAdd">➕ Add Story</button>
+  <button class="abtn" id="btnAI">🤖 Generate AI</button>
+  <button class="abtn" id="btnKey">⚙️ AI Settings</button>
+</div>
+
+<!-- Modal backdrop + modals -->
+<div id="overlay">
+  <!-- Add/Edit Modal -->
+  <div id="modal">
+    <h3 id="modalTitle">Add Story</h3>
+    <div class="form-grid">
+      <div>
+        <label>Title</label>
+        <input type="text" id="fTitle"/>
+      </div>
+      <div>
+        <label>Author</label>
+        <input type="text" id="fAuthor" placeholder="e.g., A. Writer"/>
+      </div>
+      <div class="full">
+        <label>Tags (comma separated)</label>
+        <input type="text" id="fTags" placeholder="mystery, romance, sci-fi"/>
+      </div>
+      <div>
+        <label>Reading Time (minutes)</label>
+        <input type="number" min="1" id="fMinutes" placeholder="8"/>
+      </div>
+      <div>
+        <label>Length Bucket</label>
+        <select id="fBucket">
+          <option value="very-short">Very short (≤5)</option>
+          <option value="short">Short (6–10)</option>
+          <option value="medium">Medium (11–20)</option>
+          <option value="long">Long (20+)</option>
+        </select>
+      </div>
+      <div class="full">
+        <label>Cover Image</label>
+        <input type="file" id="fImage" accept="image/*"/>
+        <img id="fPreview" class="preview" alt="preview"/>
+      </div>
+      <div class="full">
+        <label>Image Prompt (for AI cover)</label>
+        <input type="text" id="fImgPrompt" placeholder="cinematic 16:9…"/>
+      </div>
+      <div class="full">
+        <label>Content</label>
+        <textarea id="fContent" placeholder="Paste or write the full story here…"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn cancel" id="cancelModal">Cancel</button>
+      <button class="btn save" id="regenCover" style="display:none">🖼 Regenerate Cover</button>
+      <button class="btn save" id="moreLike" style="display:none">🔄 More Like This</button>
+      <button class="btn save" id="saveStory">Save</button>
+    </div>
+  </div>
+
+  <!-- AI Generator Modal -->
+  <div id="modalAI">
+    <h3>🤖 Generate AI Stories</h3>
+    <div class="form-grid">
+      <div>
+        <label>Genre</label>
+        <select id="gGenre">
+          <option>Classic Mystery (Sherlock-style)</option>
+          <option>Romance & Drama (Victorian)</option>
+          <option>Cyberpunk Dystopia</option>
+          <option>Fantasy Adventure (Epic)</option>
+          <option>Horror & Suspense (Gothic)</option>
+          <option>Sci-Fi Space Opera</option>
+          <option>Historical Fiction</option>
+          <option>Random Mix</option>
+        </select>
+      </div>
+      <div>
+        <label>Tone</label>
+        <select id="gTone">
+          <option>Light & Whimsical</option>
+          <option>Dark & Gritty</option>
+          <option>Suspenseful</option>
+          <option>Humorous</option>
+          <option>Emotional & Touching</option>
+          <option>Random</option>
+        </select>
+      </div>
+      <div>
+        <label>Reading Time (minutes)</label>
+        <input type="number" id="gMinutes" min="5" max="25" value="10"/>
+      </div>
+      <div>
+        <label>Stories to Generate</label>
+        <input type="number" id="gCount" min="1" max="10" value="3"/>
+      </div>
+      <div class="full">
+        <label>Extra Tag(s) (optional)</label>
+        <input type="text" id="gTags" placeholder="cozy, detective, seaside"/>
+      </div>
+    </div>
+    <div id="gProgress" style="margin-top:.6rem;opacity:.85"></div>
+    <div id="gPreview" style="white-space:pre-wrap;border:1px dashed rgba(255,255,255,.18);padding:.6rem;border-radius:10px;max-height:180px;overflow:auto;margin-top:.5rem;display:none"></div>
+    <div class="modal-actions">
+      <button class="btn cancel" id="cancelAI">Close</button>
+      <button class="btn save" id="startAI">Start</button>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="modalKey">
+    <h3>⚙️ AI Settings</h3>
+    <p style="opacity:.85">Paste your OpenAI API key. It will be stored locally in your browser.</p>
+    <input type="password" id="apiKey" placeholder="sk-..."/>
+    <div class="modal-actions">
+      <button class="btn cancel" id="cancelKey">Close</button>
+      <button class="btn save" id="saveKey">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== Persistence & Globals ================== */
+const LS_KEY = "sv_stories_v4_ultra";
+const FAV_KEY = "sv_favs_v2";
+const KEY_KEY = "sv_openai_key";
+const ADMIN_PASSWORD = "zxcvbnm@";
+
+let stories = loadStories();
+let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+let admin=false;
+let currentEditId=null;
+
+function saveStories(){ localStorage.setItem(LS_KEY, JSON.stringify(stories)); }
+function loadStories(){
+  const s = localStorage.getItem(LS_KEY);
+  if(s) return JSON.parse(s);
+  // Preload 5 varied stories (placeholders with prompts)
+  const now = Date.now();
+  return [
+    mkSeed("The Whisper on Baker Street","A. Doyleton",["mystery","detective","victorian"],
+      "cinematic 16:9, foggy victorian london street, gas lamps, silhouette detective with deerstalker, moody shadows, high detail, film grain",
+      9,"short",
+      "London’s fog carried more than damp—on Baker Street, a whisper slid under the door of No. 211B...","ai", now-86400000*5,
+      "https://images.unsplash.com/photo-1508050919630-b135583b29ab?q=80&w=1600&auto=format&fit=crop"),
+    mkSeed("Letters Across the Thames","E. Hartwell",["romance","victorian","drama"],
+      "cinematic 16:9, victorian-era lovers on a bridge over the thames, soft lamplight, golden hour, painterly bokeh",
+      14,"medium",
+      "On the fourth evening of rain, she found his letter stitched into the ribbon of her bonnet...","ai", now-86400000*3,
+      "https://images.unsplash.com/photo-1486299267070-83823f5448dd?q=80&w=1600&auto=format&fit=crop"),
+    mkSeed("Neon Graveyard","K. Raze",["cyberpunk","heist","noir"],
+      "cinematic 16:9, neon-lit rainy alley, holograms, chrome reflections, lone figure with umbrella, dystopian skyline",
+      11,"medium",
+      "The city rained light—violet on steel, green on puddles. Jax’s target wasn’t money; it was a memory...","ai", now-86400000*2,
+      "https://images.unsplash.com/photo-1530530828091-6c9b2c0e43f1?q=80&w=1600&auto=format&fit=crop"),
+    mkSeed("The Amber Gate","S. Lark",["fantasy","quest","magic"],
+      "cinematic 16:9, ancient golden gate in misty forest, glowing runes, lone traveler with cloak, ethereal light",
+      20,"long",
+      "They told her the Amber Gate opened only for the honest-hearted. That morning, it listened...","ai", now-86400000,
+      "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop"),
+    mkSeed("The House that Breathed","M. Nocturne",["horror","gothic","suspense"],
+      "cinematic 16:9, old gothic mansion on a hill, thunderclouds, crows, cold moonlight, filmic contrast",
+      7,"short",
+      "When Livia pressed her palm to the wallpaper, the house inhaled. The corridor exhaled her name...","ai", now-43200000,
+      "https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1600&auto=format&fit=crop"),
+  ];
+}
+function mkSeed(title,author,tags,imgPrompt,minutes,bucket,content,aiFlag,createdAt,img){
+  return { id:rid(), title, author, tags, img, minutes, bucket, content, createdAt, aiGenerated: aiFlag==="ai", imagePrompt: imgPrompt };
+}
+function rid(){ return "s_"+ Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function saveFavs(){ localStorage.setItem(FAV_KEY, JSON.stringify([...favorites])); }
+
+/* ================== Elements & Routing ================== */
+const content = document.getElementById("content");
+const bottomPanel = document.getElementById("bottomPanel");
+const searchInput = document.getElementById("searchInput");
+const lengthFilter = document.getElementById("lengthFilter");
+const sortBy = document.getElementById("sortBy");
+const viewMode = document.getElementById("viewMode");
+const tagChips = document.getElementById("tagChips");
+const alphaBar = document.getElementById("alphaBar");
+
+document.querySelectorAll('nav a[data-route]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    const route = a.dataset.route;
+    if(route==="home") renderHome();
+    if(route==="authors") renderAuthors();
+    if(route==="about") renderAbout();
+    if(route==="terms") renderTerms();
+    if(route==="contact") renderContact();
+  });
+});
+document.getElementById("openFavs").addEventListener("click", e=>{
+  e.preventDefault();
+  document.getElementById("chipFavorites").classList.add("active");
+  renderHome({forceFavorites:true});
+});
+
+document.getElementById("chipFavorites").addEventListener("click", ()=>{
+  document.getElementById("chipFavorites").classList.toggle("active");
+  renderHome();
+});
+searchInput.addEventListener("input", ()=>renderHome());
+lengthFilter.addEventListener("change", ()=>renderHome());
+sortBy.addEventListener("change", ()=>renderHome());
+viewMode.addEventListener("change", ()=>renderHome());
+
+/* ================== Admin Unlock (Double-click logo) ================== */
+document.getElementById("logo").addEventListener("dblclick", ()=>{
+  const p = prompt("Enter admin password:");
+  if(p===ADMIN_PASSWORD){
+    admin=true;
+    document.body.classList.add("admin");
+    showToast("Admin unlocked");
+    renderHome();
+  }else{
+    alert("Wrong password");
+  }
+});
+
+/* ================== Floating Admin Toolbar ================== */
+const adminBar = document.getElementById("adminBar");
+const btnAdd = document.getElementById("btnAdd");
+const btnAI = document.getElementById("btnAI");
+const btnKey = document.getElementById("btnKey");
+makeDraggable(adminBar);
+
+btnAdd.onclick = ()=> openModal();
+btnAI.onclick  = ()=> openAIModal();
+btnKey.onclick = ()=> openKeyModal();
+
+/* ================== Home (Stories) ================== */
+function renderHome(opts={}){
+  // show bottom panel
+  bottomPanel.style.display="block";
+  // Build tag chips dynamically
+  const tags = [...new Set(stories.flatMap(s=>s.tags||[]))].sort();
+  tagChips.innerHTML="";
+  tagChips.appendChild(chipEl("All", null));
+  tags.forEach(t=> tagChips.appendChild(chipEl(t, t)));
+  // Alpha filter bar
+  alphaBar.innerHTML="";
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(L=>{
+    const b=document.createElement("button"); b.className="chip"; b.textContent=L;
+    b.onclick=()=>{ searchInput.value = `^${L}`; renderHome(); };
+    alphaBar.appendChild(b);
+  });
+
+  // Data pipeline
+  const q = searchInput.value.trim();
+  const favOnly = opts.forceFavorites || document.getElementById("chipFavorites").classList.contains("active");
+  const len = lengthFilter.value;
+  let list = [...stories];
+
+  if(q){ const re = new RegExp(q,"i"); list = list.filter(s=> re.test(s.title)||re.test(s.author)||(s.tags||[]).some(t=>re.test(t))); }
+  if(favOnly){ list = list.filter(s=> favorites.has(s.id)); }
+  if(len){ list = list.filter(s=> s.bucket===len); }
+  const activeTag = document.querySelector("#tagChips .chip.active[data-tag]");
+  if(activeTag){ list = list.filter(s=> (s.tags||[]).includes(activeTag.dataset.tag)); }
+
+  // Sort
+  const sortKey = sortBy.value;
+  list.sort((a,b)=>{
+    if(sortKey==="title") return a.title.localeCompare(b.title);
+    if(sortKey==="author") return (a.author||"").localeCompare(b.author||"");
+    if(sortKey==="length") return (a.minutes||0) - (b.minutes||0);
+    if(sortKey==="date") return (b.createdAt||0) - (a.createdAt||0);
+  });
+
+  // Render
+  content.innerHTML = `
+    <div id="storiesWrap" class="${viewMode.value==='grid'?'grid':'slider'}"></div>
+  `;
+  const wrap = document.getElementById("storiesWrap");
+  list.forEach(s=> wrap.appendChild(cardEl(s)));
+
+  // Fill bottom premium section
+  fillBottomSection();
+}
+function chipEl(label, tag){
+  const b=document.createElement("button"); b.className="chip"; b.textContent=label;
+  if(tag){ b.dataset.tag=tag; }
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll("#tagChips .chip").forEach(c=>c.classList.remove("active"));
+    if(tag){ b.classList.add("active"); }
+    renderHome();
+  });
+  return b;
+}
+function cardEl(s){
+  const card=document.createElement("div"); card.className="card";
+  card.innerHTML = `
+    <div class="ai-badge">${s.aiGenerated?"🤖 AI":""}</div>
+    <img class="thumb" src="${s.img || 'https://via.placeholder.com/1600x900?text=No+Image'}" alt="${s.title}">
+    <div class="pad">
+      <h3 class="title">${s.title}</h3>
+      <div class="meta">${(s.author||"Unknown")} • ${(s.minutes||"–")} min • ${(s.tags||[]).join(", ")}</div>
+      <div class="actions">
+        <button class="icon-btn" data-action="open">Read</button>
+        <button class="icon-btn" data-action="fav">${favorites.has(s.id) ? "❤️" : "🤍"}</button>
+        <button class="icon-btn" data-action="share">Share</button>
+      </div>
+    </div>
+    <div class="admin-actions">
+      <button title="Edit">✏</button>
+      <button title="Delete">🗑</button>
+    </div>
+  `;
+  card.querySelector('[data-action="open"]').onclick = ()=> openStory(s.id);
+  card.querySelector('[data-action="fav"]').onclick = ()=>{
+    toggleFav(s.id);
+    card.querySelector('[data-action="fav"]').textContent = favorites.has(s.id) ? "❤️" : "🤍";
+  };
+  card.querySelector('[data-action="share"]').onclick = ()=> shareStory(s);
+  // admin actions
+  const [editBtn, delBtn] = card.querySelectorAll('.admin-actions button');
+  editBtn.onclick = ()=> openModal(s.id);
+  delBtn.onclick = ()=> deleteStory(s.id);
+  return card;
+}
+
+/* ================== Reader ================== */
+function openStory(id){
+  const s = stories.find(x=>x.id===id); if(!s) return;
+  bottomPanel.style.display="none";
+  content.innerHTML = `
+    <article class="reader">
+      <img class="hero" src="${s.img || 'https://via.placeholder.com/1792x1024?text=No+Image'}" alt="${s.title}">
+      <h2>${s.title}</h2>
+      <div class="meta">
+        <span>By ${s.author||'Unknown'}</span> ·
+        <span>${s.minutes||'—'} min read</span> ·
+        ${(s.tags||[]).map(t=>`<span class="pill">${t}</span>`).join('')}
+      </div>
+      <div class="actions" style="margin:.3rem 0 .7rem;gap:.5rem">
+        <button class="icon-btn" id="readFav">${favorites.has(s.id)?"❤️ Favorite":"🤍 Favorite"}</button>
+        <button class="icon-btn" id="readShare">Share</button>
+        <a href="#" class="back" id="backBtn">← Back to Stories</a>
+      </div>
+      <div class="body" id="storyBody" style="white-space:pre-line;line-height:1.7">${s.content}</div>
+      <section class="related">
+        <h3>Related Stories</h3>
+        <div class="related-row" id="relRow"></div>
+      </section>
+    </article>
+  `;
+  document.getElementById("backBtn").onclick=(e)=>{e.preventDefault();renderHome();}
+  document.getElementById("readFav").onclick=()=>{ toggleFav(s.id); document.getElementById("readFav").textContent = favorites.has(s.id)?"❤️ Favorite":"🤍 Favorite"; };
+  document.getElementById("readShare").onclick=()=> shareStory(s);
+
+  const rel = stories.filter(x=>x.id!==s.id && (x.tags||[]).some(t=>(s.tags||[]).includes(t))).slice(0,3);
+  const rr=document.getElementById("relRow");
+  if(rel.length===0){ rr.innerHTML='<p style="opacity:.8">No related stories yet.</p>'; }
+  else{
+    rel.forEach(r=>{
+      const mini=document.createElement("div"); mini.className="card"; mini.style.minWidth="240px";
+      mini.innerHTML=`<span class="ai-badge" style="display:${admin && r.aiGenerated?'block':'none'}">🤖 AI</span>
+        <img class="thumb" src="${r.img||''}"><div class="pad"><strong>${r.title}</strong>
+        <div class="meta">${r.author||'Unknown'} • ${r.minutes||'–'} min</div>
+        <button class="icon-btn">Read</button></div>`;
+      mini.querySelector(".icon-btn").onclick=()=> openStory(r.id);
+      rr.appendChild(mini);
+    });
+  }
+}
+
+/* ================== Authors ================== */
+function renderAuthors(){
+  bottomPanel.style.display="none";
+  const byAuthor = {};
+  stories.forEach(s=>{ const a=(s.author||"Unknown"); if(!byAuthor[a]) byAuthor[a]=[]; byAuthor[a].push(s); });
+
+  content.innerHTML = `
+    <section class="reader">
+      <h2>Authors</h2>
+      <div class="alpha" id="authorsAlpha" style="display:flex;gap:.35rem;flex-wrap:wrap;margin:.3rem 0 .7rem"></div>
+      <div class="author-list" id="authorList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px"></div>
+    </section>
+  `;
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const A = document.getElementById("authorsAlpha");
+  letters.forEach(L=>{
+    const b=document.createElement("button"); b.className="chip"; b.textContent=L;
+    b.onclick=()=> fill(L);
+    A.appendChild(b);
+  });
+  function fill(letter){
+    const list=document.getElementById("authorList");
+    list.innerHTML="";
+    Object.entries(byAuthor)
+      .filter(([name])=> name && name[0].toUpperCase()===letter)
+      .sort(([a],[b])=> a.localeCompare(b))
+      .forEach(([name, arr])=>{
+        const card=document.createElement("div"); card.className="card";
+        card.innerHTML = `<div class="pad"><strong>${name}</strong><div class="meta">${arr.length} stor${arr.length>1?"ies":"y"}</div>
+          <ul style="margin:.4rem 0 0 .9rem">
+          ${arr.sort((a,b)=>a.title.localeCompare(b.title)).map(s=>`<li><a href="#" data-id="${s.id}">${s.title}</a></li>`).join("")}
+          </ul></div>`;
+        card.querySelectorAll("a[data-id]").forEach(a=>{
+          a.onclick=(e)=>{e.preventDefault();openStory(a.dataset.id);};
+        });
+        list.appendChild(card);
+      });
+  }
+}
+
+/* ================== Static pages ================== */
+function renderAbout(){
+  bottomPanel.style.display="none";
+  content.innerHTML = `
+    <section class="reader">
+      <h2>About StoryVault</h2>
+      <p>StoryVault is a premium, distraction-light reading experience for short fiction. Browse by title, author, or theme; save favorites; and enjoy a clean, mobile-first reading view. Admins can add original works or generate new ones with integrated AI.</p>
+    </section>`;
+}
+function renderTerms(){
+  bottomPanel.style.display="none";
+  content.innerHTML = `
+    <section class="reader">
+      <h2>Terms & Usage</h2>
+      <p>Original content you add must be your own or properly licensed. This site stores data locally (localStorage). Clearing your browser data will remove your saved library and favorites.</p>
+      <ul>
+        <li>No unauthorized reproduction of third-party texts.</li>
+        <li>Be respectful in authored content.</li>
+        <li>For issues, reach out via the Contact page.</li>
+      </ul>
+    </section>`;
+}
+function renderContact(){
+  bottomPanel.style.display="none";
+  content.innerHTML = `
+    <section class="reader">
+      <h2>Contact</h2>
+      <p>Email: hello@storyvault.example</p>
+      <p>Business: partnerships@storyvault.example</p>
+    </section>`;
+}
+
+/* ================== Bottom Section Fillers ================== */
+function fillBottomSection(){
+  // Categories
+  const categories = [
+    ["Short Stories","short"],
+    ["Flash Fiction","very-short"],
+    ["Mystery","mystery"],
+    ["Romance","romance"],
+    ["Sci-Fi","science-fiction"],
+    ["Fantasy","fantasy"],
+    ["Historical","historical"],
+    ["Horror","horror"],
+  ];
+  const catGrid = document.getElementById("catGrid");
+  catGrid.innerHTML="";
+  categories.forEach(([label,key])=>{
+    const d=document.createElement("div"); d.className="cat"; d.textContent=label;
+    d.onclick=()=>{
+      // Map to filter: if length bucket, use length; else tag
+      if(["short","very-short","medium","long"].includes(key)){
+        document.getElementById("lengthFilter").value=key;
+      }else{
+        // set active tag chip
+        document.querySelectorAll("#tagChips .chip").forEach(c=>c.classList.remove("active"));
+        const chip=[...document.querySelectorAll("#tagChips .chip")].find(c=>c.dataset.tag===key);
+        if(chip) chip.classList.add("active");
+      }
+      renderHome();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    catGrid.appendChild(d);
+  });
+
+  // Popular Authors
+  const count = {};
+  stories.forEach(s=>{
+    const a=s.author||"Unknown";
+    count[a]=(count[a]||0)+1;
+  });
+  const popular = Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const pa = document.getElementById("popularAuthors");
+  pa.innerHTML = popular.map(([name,n])=>`<li><a href="#" data-author="${name}">${name}</a> — ${n}</li>`).join("");
+  pa.querySelectorAll('a[data-author]').forEach(a=>{
+    a.onclick=(e)=>{e.preventDefault(); searchInput.value=""; document.querySelectorAll("#tagChips .chip").forEach(c=>c.classList.remove("active")); renderHome(); // then filter
+      const wrap=document.getElementById("storiesWrap");
+      wrap.innerHTML="";
+      let list=stories.filter(s=>(s.author||"Unknown")===a.dataset.author);
+      list.forEach(s=>wrap.appendChild(cardEl(s)));
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+  });
+
+  // Top Tags
+  const tcount = {};
+  stories.forEach(s=> (s.tags||[]).forEach(t=> tcount[t]=(tcount[t]||0)+1 ));
+  const top = Object.entries(tcount).sort((a,b)=>b[1]-a[1]).slice(0,16);
+  const tt = document.getElementById("topTags");
+  tt.innerHTML="";
+  top.forEach(([t])=>{
+    const c=document.createElement("button"); c.className="chip"; c.textContent=t;
+    c.onclick=()=>{
+      document.querySelectorAll("#tagChips .chip").forEach(x=>x.classList.remove("active"));
+      const chip=[...document.querySelectorAll("#tagChips .chip")].find(x=>x.dataset.tag===t);
+      if(chip) chip.classList.add("active");
+      renderHome();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    tt.appendChild(c);
+  });
+
+  // Random button
+  document.getElementById("randomBtn").onclick=()=>{
+    if(!stories.length) return;
+    const s = stories[Math.floor(Math.random()*stories.length)];
+    openStory(s.id);
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+}
+
+/* ================== Favorites & Share ================== */
+function toggleFav(id){
+  if(favorites.has(id)) favorites.delete(id); else favorites.add(id);
+  saveFavs();
+}
+async function shareStory(s){
+  const url = location.origin + location.pathname + "#"+encodeURIComponent(s.id);
+  if(navigator.share){
+    try{ await navigator.share({title:s.title,text:`${s.title} — ${s.author||'Unknown'}`,url}); }
+    catch(e){}
+  }else{
+    try{ await navigator.clipboard.writeText(url); showToast("Link copied to clipboard!"); }
+    catch(e){ showToast("Copy failed"); }
+  }
+}
+
+/* ================== Modal (Add/Edit) ================== */
+const overlay = document.getElementById("overlay");
+const modal = document.getElementById("modal");
+const modalAI = document.getElementById("modalAI");
+const modalKey = document.getElementById("modalKey");
+
+document.getElementById("cancelModal").onclick = closeOverlay;
+document.getElementById("cancelAI").onclick = closeOverlay;
+document.getElementById("cancelKey").onclick = closeOverlay;
+
+document.getElementById("saveStory").onclick = saveModal;
+document.getElementById("regenCover").onclick = regenerateCover;
+document.getElementById("moreLike").onclick = moreLikeThis;
+
+document.getElementById("saveKey").onclick = ()=>{
+  const key=document.getElementById("apiKey").value.trim();
+  if(!/^sk-/.test(key)){ alert("That doesn’t look like an OpenAI key (starts with sk-)"); return; }
+  localStorage.setItem(KEY_KEY, key);
+  showToast("API key saved locally");
+  closeOverlay();
+};
+document.getElementById("apiKey").value = localStorage.getItem(KEY_KEY)||"";
+
+document.getElementById("fImage").addEventListener("change", function(){
+  const file=this.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload = e=>{
+    const img=document.getElementById("fPreview");
+    img.src=e.target.result; img.style.display="block";
+  };
+  r.readAsDataURL(file);
+});
+
+function openModal(id=null){
+  if(!admin){ alert("Admin only"); return; }
+  currentEditId=id;
+  overlay.style.display="flex";
+  showOnly(modal);
+  document.body.style.overflow="hidden";
+  const s = id? stories.find(x=>x.id===id) : {title:"",author:"",tags:[],minutes:"",bucket:"short",img:"",content:"", imagePrompt:""};
+  document.getElementById("modalTitle").textContent = id? "Edit Story" : "Add Story";
+  document.getElementById("fTitle").value = s.title||"";
+  document.getElementById("fAuthor").value = s.author||"";
+  document.getElementById("fTags").value = (s.tags||[]).join(", ");
+  document.getElementById("fMinutes").value = s.minutes||"";
+  document.getElementById("fBucket").value = s.bucket||"short";
+  const prev=document.getElementById("fPreview");
+  prev.src=s.img||""; prev.style.display = s.img? "block":"none";
+  document.getElementById("fContent").value = s.content||"";
+  document.getElementById("fImgPrompt").value = s.imagePrompt||"";
+  // show AI buttons only if admin
+  document.getElementById("regenCover").style.display = admin? "inline-block":"none";
+  document.getElementById("moreLike").style.display = (admin && (s.aiGenerated || s.imagePrompt))? "inline-block":"none";
+}
+function openAIModal(){
+  if(!admin){alert("Admin only");return;}
+  overlay.style.display="flex"; showOnly(modalAI); document.body.style.overflow="hidden";
+  document.getElementById("gProgress").innerHTML="";
+  document.getElementById("gPreview").style.display="none";
+  document.getElementById("gPreview").textContent="";
+}
+function openKeyModal(){
+  if(!admin){alert("Admin only");return;}
+  overlay.style.display="flex"; showOnly(modalKey); document.body.style.overflow="hidden";
+}
+function closeOverlay(){ overlay.style.display="none"; document.body.style.overflow=""; }
+
+function showOnly(el){
+  [modal,modalAI,modalKey].forEach(m=>m.style.display="none");
+  el.style.display="block";
+}
+
+function saveModal(){
+  const title = val("fTitle");
+  const author = val("fAuthor") || "Unknown";
+  const tags = val("fTags").split(",").map(t=>t.trim()).filter(Boolean);
+  const minutes = parseInt(val("fMinutes"),10) || 8;
+  const bucket = val("fBucket");
+  const imgSrc = document.getElementById("fPreview").src || "";
+  const content = val("fContent");
+  const imagePrompt = val("fImgPrompt");
+  if(!title || !content){ alert("Title and content are required."); return; }
+
+  if(currentEditId){
+    const i = stories.findIndex(x=>x.id===currentEditId);
+    if(i>-1){
+      stories[i] = { ...stories[i], title, author, tags, minutes, bucket, img:imgSrc||stories[i].img, content, imagePrompt };
+    }
+  }else{
+    stories.unshift({ id:rid(), title, author, tags, minutes, bucket, img:imgSrc, content, imagePrompt, createdAt:Date.now(), aiGenerated:false });
+  }
+  saveStories(); closeOverlay(); renderHome();
+}
+function regenerateCover(){
+  const key = localStorage.getItem(KEY_KEY)||"";
+  if(!key){ alert("Set API key first (⚙️ AI Settings)"); return; }
+  const imgPrompt = val("fImgPrompt").trim();
+  if(!imgPrompt){ alert("Add an image prompt first"); return; }
+  btnBusy(this,true,"Generating…");
+  callDalle(key, imgPrompt).then(dataUrl=>{
+    const prev=document.getElementById("fPreview");
+    prev.src=dataUrl; prev.style.display="block";
+  }).catch(err=>{ alert("DALL·E error: "+err.message); })
+    .finally(()=> btnBusy(this,false,"🖼 Regenerate Cover"));
+}
+function moreLikeThis(){
+  const key = localStorage.getItem(KEY_KEY)||"";
+  if(!key){ alert("Set API key first (⚙️ AI Settings)"); return; }
+  const baseTitle = val("fTitle");
+  const baseAuthor = val("fAuthor");
+  const baseTags = val("fTags");
+  const baseMinutes = val("fMinutes")||"10";
+  const baseContent = val("fContent");
+  const basePrompt = val("fImgPrompt") || "cinematic 16:9 cover art";
+
+  btnBusy(this,true,"Generating…");
+  generateOneAIStory(key,{
+    genre:"Random Mix",
+    tone:"Random",
+    minutes: parseInt(baseMinutes,10)||10,
+    extraTags: baseTags
+  }, baseContent).then(st=>{
+    // assign an image using existing prompt if none created internally
+    if(!st.img && st.imagePrompt){
+      return callDalle(key, st.imagePrompt).then(url=>{ st.img=url; return st; });
+    }
+    return st;
+  }).then(st=>{
+    stories.unshift(st); saveStories(); renderHome();
+    showToast("Generated a new variation");
+  }).catch(e=> alert("AI error: "+e.message))
+    .finally(()=> btnBusy(this,false,"🔄 More Like This"));
+}
+function val(id){ return document.getElementById(id).value; }
+
+/* ================== Delete ================== */
+function deleteStory(id){
+  if(!admin){ alert("Admin only"); return; }
+  if(!confirm("Delete this story?")) return;
+  stories = stories.filter(s=>s.id!==id);
+  saveStories(); renderHome();
+}
+
+/* ================== AI Generator (GPT-4 + DALL·E) ================== */
+document.getElementById("startAI").onclick = startAIFlow;
+function startAIFlow(){
+  const key = localStorage.getItem(KEY_KEY)||"";
+  if(!key){ alert("Set API key first (⚙️ AI Settings)"); return; }
+
+  const genre = val("gGenre");
+  const tone = val("gTone");
+  const minutes = parseInt(val("gMinutes"),10)||10;
+  const count = Math.min(10, Math.max(1, parseInt(val("gCount"),10)||1));
+  const extraTags = val("gTags").trim();
+
+  const info = document.getElementById("gProgress");
+  const preview = document.getElementById("gPreview");
+  preview.style.display="block"; preview.textContent="";
+  let seq=0;
+
+  const loop = async ()=>{
+    for(let i=0;i<count;i++){
+      seq=i+1;
+      info.innerHTML = `Generating story <strong>${seq} of ${count}</strong>…`;
+      preview.textContent = "(waiting for model…)";
+
+      try{
+        let st = await generateOneAIStory(key,{genre,tone,minutes,extraTags});
+        preview.textContent = `Title: ${st.title}\nTags: ${st.tags.join(", ")}\n\n${st.content.slice(0,500)}…`;
+
+        if(st.imagePrompt){
+          info.innerHTML = `Generating cover <strong>${seq} of ${count}</strong>…`;
+          try{
+            const url = await callDalle(key, st.imagePrompt);
+            st.img = url;
+          }catch(e){
+            console.warn("DALL·E error",e);
+          }
+        }
+
+        stories.unshift(st);
+        saveStories();
+        renderHome();
+        // smooth scroll to top where new card appears
+        window.scrollTo({top:0,behavior:"smooth"});
+
+      }catch(err){
+        preview.textContent = "Error: "+err.message;
+      }
+    }
+    info.innerHTML = `Done. Generated ${count} stor${count>1?"ies":"y"}.`;
+  };
+  loop();
+}
+
+/* Generate one story with GPT */
+async function generateOneAIStory(apiKey, {genre,tone,minutes,extraTags}, baseContent=""){
+  const meta = {
+    genre: (genre==="Random Mix") ? randomPick([
+      "Classic Mystery (Sherlock-style)","Romance & Drama (Victorian)","Cyberpunk Dystopia",
+      "Fantasy Adventure (Epic)","Horror & Suspense (Gothic)","Sci-Fi Space Opera","Historical Fiction"
+    ]) : genre,
+    tone: (tone==="Random") ? randomPick(["Light & Whimsical","Dark & Gritty","Suspenseful","Humorous","Emotional & Touching"]) : tone,
+    minutes: minutes
+  };
+  const sys = `You are an expert short-story writer and editor. Produce JSON only. Fields: title, author, minutes, bucket (very-short/short/medium/long), tags (array), image_prompt, content. Keep content ${meta.minutes} minute read, vivid but concise; no gore. Use English.`;
+  const user = `Write a short story.\nGenre: ${meta.genre}\nTone: ${meta.tone}\nTarget minutes: ${meta.minutes}\nExtra tags: ${extraTags||"(none)"}${baseContent?`\nTake inspiration from this base (do not copy; create a fresh story):\n${baseContent.slice(0,2000)}`:""}`;
+
+  const body = {
+    model: "gpt-4o-mini",
+    temperature: 0.9,
+    response_format: { type: "json_object" },
+    messages: [
+      {role:"system", content: sys},
+      {role:"user", content: user}
+    ]
+  };
+  const res = await fetch("https://api.openai.com/v1/chat/completions",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+apiKey },
+    body: JSON.stringify(body)
+  });
+  if(!res.ok){ throw new Error("OpenAI text error: "+res.status); }
+  const data = await res.json();
+  let obj;
+  try{ obj = JSON.parse(data.choices[0].message.content); }
+  catch(e){ throw new Error("Bad JSON from model"); }
+
+  // normalize
+  const st = {
+    id: rid(),
+    title: obj.title || "Untitled",
+    author: obj.author || "AI Author",
+    tags: Array.isArray(obj.tags)? obj.tags.slice(0,8) : [],
+    minutes: obj.minutes || meta.minutes,
+    bucket: obj.bucket || bucketFromMinutes(obj.minutes||meta.minutes),
+    imagePrompt: obj.image_prompt || "cinematic 16:9 cover art",
+    content: (obj.content||"").trim(),
+    createdAt: Date.now(),
+    aiGenerated: true,
+    img: ""
+  };
+  if(!st.content) throw new Error("Empty content from model");
+  return st;
+}
+
+/* DALL·E image generation (near-16:9) */
+async function callDalle(apiKey, prompt){
+  const body = {
+    model: "dall-e-3",
+    prompt: `${prompt}\nAspect: cinematic wide. Ultra detailed, sharp, no text.`,
+    size: "1792x1024", // near 16:9
+    quality: "hd",
+    n: 1
+  };
+  const res = await fetch("https://api.openai.com/v1/images/generations",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+apiKey },
+    body: JSON.stringify(body)
+  });
+  if(!res.ok){ throw new Error("OpenAI image error: "+res.status); }
+  const data = await res.json();
+  const url = data.data && data.data[0] && (data.data[0].b64_json ? ("data:image/png;base64,"+data.data[0].b64_json) : data.data[0].url);
+  if(!url) throw new Error("No image returned");
+  return url;
+}
+
+/* Helpers */
+function bucketFromMinutes(m){
+  if(m<=5) return "very-short";
+  if(m<=10) return "short";
+  if(m<=20) return "medium";
+  return "long";
+}
+function randomPick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function showToast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block";
+  setTimeout(()=> t.style.display="none", 1800);
+}
+function makeDraggable(el){
+  let isDown=false, ox=0, oy=0;
+  el.addEventListener("mousedown",e=>{ if(e.target.classList.contains("abtn")) return; isDown=true; ox=e.offsetX; oy=e.offsetY; });
+  document.addEventListener("mouseup",()=> isDown=false);
+  document.addEventListener("mousemove",e=>{
+    if(!isDown) return;
+    el.style.left = (e.pageX-ox)+"px";
+    el.style.top  = (e.pageY-oy)+"px";
+    el.style.right = "auto";
+  });
+}
+
+/* ================== AI Settings preload ================== */
+function openKeyModal(){
+  if(!admin){ alert("Admin only"); return; }
+  overlay.style.display="flex"; showOnly(modalKey); document.body.style.overflow="hidden";
+  document.getElementById("apiKey").value = localStorage.getItem(KEY_KEY)||"";
+}
+
+/* ================== Init ================== */
+renderHome();
+// open story via hash (if any)
+if(location.hash){
+  const id = decodeURIComponent(location.hash.slice(1));
+  const story = stories.find(s=>s.id===id);
+  if(story) openStory(id);
+}
+</script>
+</body>
+</html>
